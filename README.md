@@ -27,7 +27,7 @@ included — the engine binary and game archives are loaded from your own instal
 
 ```sh
 sudo apt-get install -y docker.io qemu-user-static curl python3
-git clone https://github.com/<you>/d2-server-arm64 && cd d2-server-arm64
+git clone https://github.com/VTSTech/d2-server-arm64 && cd d2-server-arm64
 # download the release images into images/ (or build them yourself — docs/build.md)
 bash scripts/pi-setup.sh        # loads arm64 images, checks qemu-i386 binfmt
 cp .env.example .env            # set D2_LAN_IP to THIS Pi's LAN IP
