@@ -40,7 +40,7 @@ Admin/web UI: `http://<pi-ip>:18080` — log in with a realm account in `REALMD_
 ## Quick start — x86_64
 
 ```sh
-git clone https://github.com/<you>/d2-server-arm64 && cd d2-server-arm64
+git clone https://github.com/VTSTech/d2-server-arm64 && cd d2-server-arm64
 # build images from the pinned upstream (docs/build.md) or load release images
 cp .env.example .env            # set D2_LAN_IP
 scripts/up.sh
