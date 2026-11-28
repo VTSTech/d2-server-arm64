@@ -1,0 +1,39 @@
+diff --git a/deploy/Dockerfile b/deploy/Dockerfile
+index 06acebf..593547c 100644
+--- a/deploy/Dockerfile
++++ b/deploy/Dockerfile
+@@ -70,11 +70,12 @@ COPY deploy/zigbuild.sh /usr/local/bin/zigbuild
+ # Node builds the admin web UI (webui/ → one self-contained index.html), which the
+ # realmd binary embeds via -Dwebui=true. The UI is served on the health/admin port.
+ FROM zig AS build-realmd
++ARG REALMD_TARGET=x86_64-linux-musl
+ RUN apk add --no-cache nodejs npm
+ COPY webui ./webui
+ COPY apps/realmd/assets/bnserver-D2DV.ini /src/bnserver-D2DV.ini
+ RUN mkdir -p /data/bnftp && cp /src/bnserver-D2DV.ini /data/bnftp/
+-RUN zigbuild realmd-bin -Dtarget=x86_64-linux-musl -Doptimize=ReleaseSafe -Dwebui=true
++RUN zigbuild realmd-bin -Dtarget=${REALMD_TARGET} -Doptimize=ReleaseSafe -Dwebui=true
+ 
+ # build: d2ingress (static musl)
+ # The game-traffic gateway: token-translating poll() splice proxy fronting the GS
+@@ -100,9 +101,19 @@ RUN zigbuild d2gs-native -Dtarget=${GS_NATIVE_TARGET} -Doptimize=ReleaseSafe
+ # pipeline can fetch it rather than every image consumer having to run the script by hand.
+ # Two independent stages (mac + windows) so a target only pulls the platform it runs.
+ FROM alpine:3.20 AS gamedata-mac
++# [d2-private-server patch] Local-first: if the build context carries
++# game-data/mac/*-mac.tgz (the pinned tree, see game-data/mac/SHA256SUMS), bake that
++# instead of fetching the public mirror. Keeps a private deploy self-contained and
++# immune to the mirror disappearing; the checksum lives beside the tree.
+ ARG D2_MINIMAL_MAC_URL=https://files.typeguru.nl/diablo/minimal/114d/mac/d2-1.14d-minimal-mac.tgz
++COPY game-data/mac/ /src/gamedata-local/
+ RUN apk add --no-cache curl && mkdir /gamedata && \
+-    curl -fsSL "$D2_MINIMAL_MAC_URL" | tar -xz -C /gamedata
++    if ls /src/gamedata-local/*-mac.tgz >/dev/null 2>&1; then \
++      echo "==> baking LOCAL game-data/mac tree" && \
++      tar -xz -C /gamedata -f "$(ls -1 /src/gamedata-local/*-mac.tgz | head -1)"; \
++    else \
++      curl -fsSL "$D2_MINIMAL_MAC_URL" | tar -xz -C /gamedata; \
++    fi
+ 
+ FROM alpine:3.20 AS gamedata-windows
+ ARG D2_MINIMAL_WINDOWS_URL=https://files.typeguru.nl/diablo/minimal/114d/windows/d2-1.14d-minimal-windows.tgz

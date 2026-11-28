@@ -1,0 +1,26 @@
+# Overrides on top of compose.yaml — the private-realm configuration.
+#
+# IMPORTANT: REALMD_REALM_ADDR / REALMD_GAME_ADDR are ADVERTISED to game clients —
+# they must be this host's LAN IP (D2_LAN_IP in .env), never 127.0.0.1, or clients
+# dial their own loopback and cannot connect.
+name: deploy
+services:
+  realmd:
+    environment:
+      REALMD_REALM_ADDR: "${D2_LAN_IP:?set D2_LAN_IP in .env}"
+      REALMD_GAME_ADDR: "${D2_LAN_IP:?set D2_LAN_IP in .env}"
+      # Realm accounts allowed into the admin API / web UI (comma-separated).
+      REALMD_ADMINS: "VTSTech"
+  postgres:
+    # Upstream declares this volume but never mounts it — without this mount,
+    # accounts/characters do not survive a `down`.
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+  gs-native:
+    environment:
+      # The native GS has a documented admission shortfall above 1 concurrent game
+      # (~half of parallel creates refused); 2 suits a small private realm.
+      D2GS_MAX_GAMES: "2"
+
+volumes:
+  pg-data:

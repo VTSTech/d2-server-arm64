@@ -1,0 +1,9 @@
+# Raspberry Pi (arm64) overlay: use the pre-built images (docker load via scripts/pi-setup.sh)
+# instead of building. Container/project naming matches scripts/ (deploy-*).
+services:
+  realmd:
+    image: deploy-realmd:latest
+    build: null
+  gs-native:
+    image: deploy-gs-native:latest
+    build: null

@@ -1,0 +1,7 @@
+.env
+backups/
+game-data/
+*.tar.gz
+*.zip
+# locally built verifier binaries beyond the vendored aarch64 one
+bin/stress-e2e-x86_64
